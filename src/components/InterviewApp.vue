@@ -21,7 +21,7 @@
 
           <form @submit.prevent="startInterview" class="space-y-8">
             <!-- First Row: Full Name and Job Title with better positioning -->
-           
+
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
               <div class="space-y-3">
                 <label class="block text-sm font-medium text-gray-800 mb-2">Full Name</label>
@@ -134,7 +134,9 @@
                   isStartingInterview
                 "
               >
-                {{ isStartingInterview ? '⏳ Starting Interview...' : '🚀 Start Interview Journey' }}
+                {{
+                  isStartingInterview ? '⏳ Starting Interview...' : '🚀 Start Interview Journey'
+                }}
               </button>
             </div>
           </form>
@@ -144,7 +146,10 @@
       <!-- Interview Interface with proper visibility -->
       <div v-if="interviewStarted" class="space-y-6">
         <!-- Progress Bar (only show during actual interview) -->
-        <div v-if="!isGreetingPhase" class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+        <div
+          v-if="!isGreetingPhase"
+          class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm"
+        >
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center space-x-3">
               <div class="w-10 h-10 bg-gray-800 rounded-xl flex items-center justify-center">
@@ -184,7 +189,13 @@
         <div class="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm">
           <div class="flex items-center mb-6">
             <div class="w-12 h-12 bg-gray-800 rounded-xl flex items-center justify-center mr-4">
-              <svg v-if="isGreetingPhase" class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg
+                v-if="isGreetingPhase"
+                class="w-6 h-6 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -192,7 +203,13 @@
                   d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"
                 ></path>
               </svg>
-              <svg v-else class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg
+                v-else
+                class="w-6 h-6 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -220,25 +237,27 @@
                 isRecording
                   ? 'bg-red-500 text-white hover:bg-red-600'
                   : speechRecognition.isSupported.value && !isTogglingRecording
-                  ? 'bg-gray-800 text-white hover:bg-gray-700'
-                  : 'bg-gray-400 text-gray-200 cursor-not-allowed',
+                    ? 'bg-gray-800 text-white hover:bg-gray-700'
+                    : 'bg-gray-400 text-gray-200 cursor-not-allowed',
               ]"
             >
-              {{ 
-                !speechRecognition.isSupported.value 
-                  ? '🚫 Speech Recognition Not Supported' 
+              {{
+                !speechRecognition.isSupported.value
+                  ? '🚫 Speech Recognition Not Supported'
                   : isTogglingRecording
-                  ? '⏳ Processing...'
-                  : isRecording 
-                  ? '⏹️ Stop Recording' 
-                  : '🎤 Start Recording' 
+                    ? '⏳ Processing...'
+                    : isRecording
+                      ? '⏹️ Stop Recording'
+                      : '🎤 Start Recording'
               }}
             </button>
 
             <button
               @click="speakQuestion"
               class="px-6 py-3 bg-gray-800 text-white rounded-xl hover:bg-gray-700 transition-all duration-200 font-medium text-base shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
-              :disabled="!textToSpeech.isSupported.value || textToSpeech.isSpeaking.value || isSpeaking"
+              :disabled="
+                !textToSpeech.isSupported.value || textToSpeech.isSpeaking.value || isSpeaking
+              "
             >
               <span class="flex items-center space-x-2">
                 <svg
@@ -282,24 +301,32 @@
         </div>
 
         <!-- Speech Recognition Error Display -->
-        <div v-if="speechRecognition.error.value" class="bg-red-50 border border-red-200 rounded-2xl p-6 shadow-sm">
+        <div
+          v-if="speechRecognition.error.value"
+          class="bg-red-50 border border-red-200 rounded-2xl p-6 shadow-sm"
+        >
           <div class="flex items-center mb-4">
             <div class="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center mr-3">
               <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                ></path>
               </svg>
             </div>
             <h4 class="text-lg font-semibold text-red-800">Speech Recognition Error</h4>
           </div>
           <p class="text-red-700 mb-4">{{ speechRecognition.error.value }}</p>
           <div class="flex gap-3">
-            <button 
+            <button
               @click="speechRecognition.retry()"
               class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
             >
               🔄 Retry
             </button>
-            <button 
+            <button
               @click="speechRecognition.clearError()"
               class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
             >
@@ -350,9 +377,12 @@
 import { ref, reactive, computed, onMounted, watchEffect } from 'vue'
 import { useSpeechRecognition } from '../composables/useSpeechRecognition'
 import { useTextToSpeech } from '../composables/useTextToSpeech'
-import jsPDF from 'jspdf'
+
 import AudioWaveform from './AudioWaveform.vue'
 import { usePDFGenerator } from '../composables/usePDFGenerator'
+
+const API_BASE = `${import.meta.env.VITE_APP_API_BASE_URL}/api`
+
 
 // Composables
 const speechRecognition = useSpeechRecognition()
@@ -414,12 +444,10 @@ const interviewDuration = computed(() => {
 
 const { generatePDF, generateQuickTranscript, isGenerating: isPDFGenerating } = usePDFGenerator()
 
-const API_BASE = 'http://localhost:9000/api'
-
 // Methods
 const startInterview = async () => {
   if (isStartingInterview.value) return // Prevent double-click
-  
+
   try {
     isStartingInterview.value = true
     startTime.value = new Date()
@@ -431,7 +459,7 @@ const startInterview = async () => {
         candidateName: config.name,
         jobTitle: config.jobTitle,
         difficulty: config.difficulty,
-        questionTypes: config.questionTypes
+        questionTypes: config.questionTypes,
       }),
     })
 
@@ -441,7 +469,7 @@ const startInterview = async () => {
 
     const data = await response.json()
     sessionId.value = data.interviewId
-    
+
     // Handle greeting phase
     if (data.isGreeting) {
       currentQuestion.value = data.greeting.greeting
@@ -556,19 +584,21 @@ const endInterview = async () => {
 
 const toggleRecording = () => {
   if (isTogglingRecording.value) return // Prevent double-click
-  
+
   isTogglingRecording.value = true
-  
+
   if (isRecording.value) {
     speechRecognition.stop()
   } else {
     currentAnswer.value = ''
     const started = speechRecognition.start()
     if (!started) {
-      alert('Speech recognition failed to start. Please check your microphone permissions and try again.')
+      alert(
+        'Speech recognition failed to start. Please check your microphone permissions and try again.',
+      )
     }
   }
-  
+
   // Reset toggle state after a short delay
   setTimeout(() => {
     isTogglingRecording.value = false
@@ -577,10 +607,10 @@ const toggleRecording = () => {
 
 const speakQuestion = () => {
   if (isSpeaking.value) return // Prevent double-click
-  
+
   isSpeaking.value = true
   textToSpeech.speak(currentQuestion.value)
-  
+
   // Reset speaking state when done
   setTimeout(() => {
     isSpeaking.value = false
@@ -696,7 +726,7 @@ onMounted(() => {
   // Initialize speech recognition and text-to-speech
   speechRecognition.initialize()
   textToSpeech.initialize()
-  
+
   // Check for speech recognition support
   if (!speechRecognition.isSupported.value) {
     console.warn('Speech recognition is not supported in this browser')
