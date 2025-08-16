@@ -1,0 +1,194 @@
+import { readonly, ref } from 'vue'
+import jsPDF from 'jspdf'
+
+export interface InterviewData {
+  candidateName: string
+  position: string
+  date: string
+  duration: string
+  questions: Array<{
+    question: string
+    answer: string
+    timestamp: string
+  }>
+  overallScore?: number
+  feedback?: string
+}
+
+export function usePDFGenerator() {
+  const isGenerating = ref(false)
+  const error = ref<string | null>(null)
+
+  const generatePDF = async (interviewData: InterviewData): Promise<boolean> => {
+    try {
+      isGenerating.value = true
+      error.value = null
+
+      const pdf = new jsPDF()
+      const pageWidth = pdf.internal.pageSize.getWidth()
+      const pageHeight = pdf.internal.pageSize.getHeight()
+      const margin = 20
+      const lineHeight = 7
+      let yPosition = margin
+
+      // Helper function to add text with word wrapping
+      const addWrappedText = (text: string, x: number, y: number, maxWidth: number, fontSize: number = 12): number => {
+        pdf.setFontSize(fontSize)
+        const lines = pdf.splitTextToSize(text, maxWidth)
+        pdf.text(lines, x, y)
+        return y + (lines.length * lineHeight)
+      }
+
+      // Header
+      pdf.setFillColor(102, 126, 234)
+      pdf.rect(0, 0, pageWidth, 40, 'F')
+      
+      pdf.setTextColor(255, 255, 255)
+      pdf.setFontSize(24)
+      pdf.setFont('helvetica', 'bold')
+      pdf.text('AI Interview Report', margin, 25)
+      
+      yPosition = 60
+      pdf.setTextColor(0, 0, 0)
+
+      // Interview Details
+      pdf.setFontSize(16)
+      pdf.setFont('helvetica', 'bold')
+      pdf.text('Interview Details', margin, yPosition)
+      yPosition += 15
+
+      pdf.setFontSize(12)
+      pdf.setFont('helvetica', 'normal')
+      
+      const details = [
+        `Candidate: ${interviewData.candidateName}`,
+        `Position: ${interviewData.position}`,
+        `Date: ${interviewData.date}`,
+        `Duration: ${interviewData.duration}`
+      ]
+
+      details.forEach(detail => {
+        pdf.text(detail, margin, yPosition)
+        yPosition += lineHeight
+      })
+
+      yPosition += 10
+
+      // Overall Score (if available)
+      if (interviewData.overallScore !== undefined) {
+        pdf.setFontSize(16)
+        pdf.setFont('helvetica', 'bold')
+        pdf.text('Overall Score', margin, yPosition)
+        yPosition += 15
+
+        // Score visualization
+        const scoreWidth = 100
+        const scoreHeight = 10
+        const scorePercentage = interviewData.overallScore / 100
+        
+        // Background bar
+        pdf.setFillColor(230, 230, 230)
+        pdf.rect(margin, yPosition, scoreWidth, scoreHeight, 'F')
+        
+        // Score bar
+        const scoreColor: [number, number, number] = interviewData.overallScore >= 70 ? [34, 197, 94] : 
+                          interviewData.overallScore >= 50 ? [251, 191, 36] : [239, 68, 68]
+        pdf.setFillColor(scoreColor[0], scoreColor[1], scoreColor[2])
+        pdf.rect(margin, yPosition, scoreWidth * scorePercentage, scoreHeight, 'F')
+        
+        pdf.setFontSize(12)
+        pdf.text(`${interviewData.overallScore}%`, margin + scoreWidth + 10, yPosition + 7)
+        
+        yPosition += 25
+      }
+
+      // Questions and Answers
+      pdf.setFontSize(16)
+      pdf.setFont('helvetica', 'bold')
+      pdf.text('Interview Transcript', margin, yPosition)
+      yPosition += 15
+
+      interviewData.questions.forEach((qa, index) => {
+        // Check if we need a new page
+        if (yPosition > pageHeight - 60) {
+          pdf.addPage()
+          yPosition = margin
+        }
+
+        // Question
+        pdf.setFontSize(12)
+        pdf.setFont('helvetica', 'bold')
+        pdf.setTextColor(102, 126, 234)
+        yPosition = addWrappedText(`Q${index + 1}: ${qa.question}`, margin, yPosition, pageWidth - 2 * margin, 12)
+        yPosition += 5
+
+        // Answer
+        pdf.setFont('helvetica', 'normal')
+        pdf.setTextColor(0, 0, 0)
+        yPosition = addWrappedText(`A: ${qa.answer}`, margin, yPosition, pageWidth - 2 * margin, 11)
+        
+        // Timestamp
+        pdf.setFontSize(9)
+        pdf.setTextColor(128, 128, 128)
+        pdf.text(`[${qa.timestamp}]`, margin, yPosition + 3)
+        yPosition += 15
+      })
+
+      // Feedback section (if available)
+      if (interviewData.feedback) {
+        if (yPosition > pageHeight - 80) {
+          pdf.addPage()
+          yPosition = margin
+        }
+
+        pdf.setFontSize(16)
+        pdf.setFont('helvetica', 'bold')
+        pdf.setTextColor(0, 0, 0)
+        pdf.text('AI Feedback', margin, yPosition)
+        yPosition += 15
+
+        pdf.setFontSize(11)
+        pdf.setFont('helvetica', 'normal')
+        yPosition = addWrappedText(interviewData.feedback, margin, yPosition, pageWidth - 2 * margin, 11)
+      }
+
+      // Footer
+      const footerY = pageHeight - 20
+      pdf.setFontSize(8)
+      pdf.setTextColor(128, 128, 128)
+      pdf.text('Generated by AI Interview App', margin, footerY)
+      pdf.text(`Generated on: ${new Date().toLocaleString()}`, pageWidth - margin - 60, footerY)
+
+      // Save the PDF
+      const fileName = `interview-${interviewData.candidateName.replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.pdf`
+      pdf.save(fileName)
+
+      return true
+    } catch (err) {
+      console.error('PDF generation failed:', err)
+      error.value = err instanceof Error ? err.message : 'Failed to generate PDF'
+      return false
+    } finally {
+      isGenerating.value = false
+    }
+  }
+
+  const generateQuickTranscript = async (questions: Array<{ question: string; answer: string; timestamp: string }>): Promise<boolean> => {
+    const interviewData: InterviewData = {
+      candidateName: 'Interview Candidate',
+      position: 'Position Applied',
+      date: new Date().toLocaleDateString(),
+      duration: 'N/A',
+      questions
+    }
+
+    return generatePDF(interviewData)
+  }
+
+  return {
+    isGenerating: readonly(isGenerating),
+    error: readonly(error),
+    generatePDF,
+    generateQuickTranscript
+  }
+}
